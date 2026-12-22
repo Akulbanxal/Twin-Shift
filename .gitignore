@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+static/twin-shift-ui/node_modules/
+
+# Build outputs
+dist/
+static/twin-shift-ui/dist/
+
+# Environment & local caches
+.env
+.env.*
+.forge/
+.vite/
+*.tsbuildinfo
+
+# OS & editor files
+.DS_Store
+Thumbs.db

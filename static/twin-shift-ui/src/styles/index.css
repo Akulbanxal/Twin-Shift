@@ -1,0 +1,43 @@
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-porcelain: #f4f0e8;
+  --bg-surface: #fbfaf7;
+  --ink-graphite: #242522;
+  --bg-stage-3d: #191a18;
+  --accent-vermilion: #df6545;
+  --status-pollen: #d6c65b;
+  --status-moss: #8d9a78;
+  --border-warm: #d9d3c8;
+  --shadow-atelier: 0 2px 12px rgba(36, 37, 34, 0.05);
+  --shadow-elevated: 0 8px 28px rgba(36, 37, 34, 0.09);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-porcelain);
+    color: var(--ink-graphite);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-vermilion);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

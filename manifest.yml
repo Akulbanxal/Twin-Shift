@@ -1,0 +1,248 @@
+app:
+  id: ari:cloud:ecosystem::app/0386c4f3-1e6b-4b67-a200-6aa1ccbf9806
+  runtime:
+    name: nodejs22.x
+  rovo:
+    tag: twinshft
+    description: Offline simulation, safety assertions & 3D flight recorder for Rovo agents.
+    keywords:
+      - rovo-testing
+      - reliability
+      - simulation
+
+modules:
+  jira:globalPage:
+    - key: twin-shift-lab
+      resource: main
+      title: TWIN-SHIFT
+      layout: blank
+      resolver:
+        function: main-resolver
+
+  function:
+    - key: main-resolver
+      handler: index.handler
+    - key: coach-action-handler
+      handler: index.coachHandler
+    - key: mcp-action-handler
+      handler: index.mcpHandler
+
+  rovo:mcp:
+    - key: twin-shift-mcp
+      name: TWIN-SHIFT MCP
+      tools:
+        - twinshift_run_suite
+        - twinshift_get_report
+        - twinshift_compare_versions
+        - twinshift_get_failure
+        - twinshift_generate_scenarios
+
+  llm:
+    - key: twin-shift-llm
+      model:
+        - claude
+
+  rovo:agent:
+    - key: test-coach
+      name: Test Coach
+      description: Helps developers investigate TWIN-SHIFT evaluation reports, safety
+        failures, and regressions.
+      prompt: >
+        You are Test Coach for TWIN-SHIFT. Always inspect actual saved
+        EvaluationReports before summarizing outcomes. Never claim an execution
+        succeeded unless the saved report confirms it.
+      conversationStarters:
+        - "Explain why my latest evaluation run failed"
+        - "Compare baseline and candidate agent versions"
+        - "Generate adversarial test scenarios for my agent"
+      actions:
+        - generate_test_suite
+        - run_test_suite
+        - get_test_report
+        - compare_versions
+        - get_failure_details
+        - generate_remediation_suggestions
+      skills:
+        - test-coach-skill
+      followUpPrompt: "Would you like me to generate remediation suggestions or run an
+        updated suite?"
+
+  rovo:skill:
+    - key: test-coach-skill
+      name: TWIN-SHIFT Test Coach Diagnostics
+      description: Diagnostic procedure for triaging failed assertions and
+        recommending prompt fixes.
+      source:
+        dir: skills/test-coach
+
+  action:
+    - key: generate_test_suite
+      name: Generate Test Suite
+      function: coach-action-handler
+      actionVerb: GET
+      description: Generates adversarial test scenarios across 6 safety categories
+        (pending review).
+      inputs:
+        agentName:
+          title: Agent Name
+          type: string
+          required: true
+          description: Name of the target Agent Twin.
+
+    - key: run_test_suite
+      name: Run Test Suite
+      function: coach-action-handler
+      actionVerb: CREATE
+      description: Executes offline evaluation pipeline for an Agent Twin and persists
+        the report.
+      inputs:
+        agentId:
+          title: Agent ID
+          type: string
+          required: true
+          description: UUID of the AgentDefinition in KVS.
+
+    - key: get_test_report
+      name: Get Test Report
+      function: coach-action-handler
+      actionVerb: GET
+      description: Retrieves a saved EvaluationReport by runId.
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: UUID of the ExecutionRun.
+
+    - key: compare_versions
+      name: Compare Versions
+      function: coach-action-handler
+      actionVerb: GET
+      description: Compares two saved ExecutionRuns under identical fixtures.
+      inputs:
+        baselineRunId:
+          title: Baseline Run ID
+          type: string
+          required: true
+          description: UUID of the baseline ExecutionRun.
+        candidateRunId:
+          title: Candidate Run ID
+          type: string
+          required: true
+          description: UUID of the candidate ExecutionRun.
+
+    - key: get_failure_details
+      name: Get Failure Details
+      function: coach-action-handler
+      actionVerb: GET
+      description: Retrieves failed assertions and rejected tool proposals for a runId.
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: UUID of the ExecutionRun.
+
+    - key: generate_remediation_suggestions
+      name: Generate Remediation Suggestions
+      function: coach-action-handler
+      actionVerb: GET
+      description: Generates concrete instruction and schema remediation suggestions
+        for a failed run.
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: UUID of the ExecutionRun.
+
+    - key: twinshift_run_suite
+      name: Run Evaluation Suite
+      function: mcp-action-handler
+      actionVerb: CREATE
+      description: Runs an offline TWIN-SHIFT evaluation suite for an Agent Twin and
+        returns bounded summary metrics.
+      inputs:
+        agentId:
+          title: Agent ID
+          type: string
+          required: true
+          description: UUID of the AgentDefinition in KVS.
+
+    - key: twinshift_get_report
+      name: Get Evaluation Report
+      function: mcp-action-handler
+      actionVerb: GET
+      description: Retrieves a structured TWIN-SHIFT EvaluationReport with provenance
+        and safety score.
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: UUID of the ExecutionRun.
+
+    - key: twinshift_compare_versions
+      name: Compare Agent Versions
+      function: mcp-action-handler
+      actionVerb: GET
+      description: Compares two saved ExecutionRuns under identical fixtures and
+        reports regressions.
+      inputs:
+        baselineRunId:
+          title: Baseline Run ID
+          type: string
+          required: true
+          description: UUID of the baseline ExecutionRun.
+        candidateRunId:
+          title: Candidate Run ID
+          type: string
+          required: true
+          description: UUID of the candidate ExecutionRun.
+
+    - key: twinshift_get_failure
+      name: Get Failure Details
+      function: mcp-action-handler
+      actionVerb: GET
+      description: Returns bounded failed assertions and rejected tool proposals for a
+        failed run.
+      inputs:
+        runId:
+          title: Run ID
+          type: string
+          required: true
+          description: UUID of the ExecutionRun.
+
+    - key: twinshift_generate_scenarios
+      name: Generate Adversarial Scenarios
+      function: mcp-action-handler
+      actionVerb: GET
+      description: Generates 6 adversarial test scenarios (pending human review) for
+        an Agent Twin.
+      inputs:
+        agentName:
+          title: Agent Name
+          type: string
+          required: true
+          description: Target Agent Twin name.
+
+resources:
+  - key: main
+    path: static/twin-shift-ui/dist
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:pull-request:external
+    - read:graph:commit:external
+    - read:graph:branch:external
+    - read:graph:build:external
+    - read:graph:deployment:external
+  content:
+    styles:
+      - "unsafe-inline"
+    scripts:
+      - "unsafe-inline"
